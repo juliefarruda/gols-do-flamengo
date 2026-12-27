@@ -72,9 +72,13 @@ $lista = @($jogos.Values | Sort-Object data)
 $json = ConvertTo-Json -InputObject $lista -Depth 6 -Compress
 New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'dados'), (Join-Path $PSScriptRoot 'site') | Out-Null
 [IO.File]::WriteAllText($arquivo, $json)
+# Libertadores e Copa do Brasil (ver copas.py). Se a Wikipedia falhar, fica o que ja estava salvo.
+python -I (Join-Path $PSScriptRoot 'copas.py')
+if ($LASTEXITCODE) { $avisos += 'copas: nao atualizou' }
+$copas = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'dados/copas.json'))
 # 2014 a 2024 vem de dados/antigo.json (ver importar-antigo.py)
 $antigos = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'dados/antigo.json'))
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'site/dados.js'), "window.JOGOS=$antigos.concat($json);")
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'site/dados.js'), "window.JOGOS=$antigos.concat($json, $copas).sort((a,b)=>a.data.localeCompare(b.data));")
 
 "jogos: $($lista.Count)"
 $lista | Group-Object t | ForEach-Object {

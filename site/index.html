@@ -67,10 +67,14 @@ footer{border-top:1px solid var(--l);background:var(--p);display:flex;flex-direc
 #linha button[aria-pressed=true]{background:var(--l);color:var(--tx)}
 #linha button[aria-pressed=true] i:not(.z){background:var(--ou)}
 .vazio{padding:14px;color:var(--mu)}
-.liga{color:var(--mu)}
+.liga{color:var(--mu);display:none}
+body.rk .liga{display:inline}
+#comp{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--l);padding:5px 8px}
+body.rk #comp{display:none}
+body.tend #tend{position:relative}
 #gk{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--l);padding:4px 8px}
 #gk[hidden]{display:none}
-#rank,body.rk #lado,body.rk #gk,body.rk .liga,body.rk footer,body.rk main>section[aria-label="Artilharia"],body.rk main>section[aria-label="Gol a gol"]{display:none}
+#rank,body.rk #lado,body.rk #gk,body.rk footer,body.rk main>section[aria-label="Artilharia"],body.rk main>section[aria-label="Gol a gol"]{display:none}
 body.rk{grid-template-rows:52px 92px minmax(0,1fr)}
 body.rk #nums{grid-template-columns:1.25fr 1fr 1fr}
 .pod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:0 18px;border-right:1px solid var(--l);text-align:left}
@@ -102,7 +106,7 @@ body.rk #mapas{grid-template-rows:minmax(0,4fr) minmax(0,6fr) auto}
 .ic{display:none}
 #jogadores,#tend{display:none;min-height:0}
 body.jog,body.tend{grid-template-rows:52px minmax(0,1fr)}
-body.jog :is(#nums,main,footer),body.tend :is(#nums,main,footer),body:is(.jog,.tend) :is(#lado,#temp,#gk,#filtros,#limpar,.liga){display:none}
+body.jog :is(#nums,main,footer),body.tend :is(#nums,main,footer),body:is(.jog,.tend) :is(#lado,#temp,#gk,#filtros,#limpar){display:none}
 body.jog #jogadores{display:grid;grid-template-columns:300px minmax(0,1fr)}
 body.tend #tend{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow-y:auto}
 #plantel{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--l)}
@@ -171,6 +175,8 @@ body:is(.tend,.jog) .marca{display:none}
 #lado,#temp{margin-left:10px}
 .seg button{padding:8px 13px}
 #gk{margin-left:10px;padding:8px}
+#comp{margin-left:10px;padding:8px;font-size:16px}
+body:is(.tend,.jog) #comp{display:block;width:calc(100% - 20px);margin:10px}
 #filtros{width:100%;overflow-x:auto;padding:0 10px;scrollbar-width:none}
 .f{flex:none;padding:7px 11px;white-space:nowrap}
 #limpar{margin-left:10px}
@@ -216,7 +222,8 @@ body.tend #tend{display:block}
   <div class="seg" id="vis" role="group" aria-label="Tela"><button data-v="gols"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.5 4.5h-5L8 11z"/></svg>Gols</button><button data-v="jog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</button><button data-v="tend"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Tendências</button><button data-v="rk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7h5v7M9.5 21V6h5v15M15 21v-10h5v10"/></svg>Ranking</button></div>
   <div class="seg" id="lado" role="group" aria-label="Lado"><button data-l="pro">Feitos</button><button data-l="contra">Sofridos</button></div>
   <div class="seg" id="temp" role="group" aria-label="Temporada"></div>
-  <span class="liga">Brasileirão Série A</span>
+  <select id="comp" aria-label="Competição"><option value="">Todas as competições</option><option value="A">Brasileirão</option><option value="L">Libertadores</option><option value="B">Copa do Brasil</option></select>
+  <span class="liga">Só Brasileirão</span>
   <select id="gk" aria-label="Goleiro" hidden></select>
   <div class="sp"></div>
   <div id="filtros"></div>
@@ -235,21 +242,24 @@ body.tend #tend{display:block}
   </section>
   <section aria-label="Gol a gol"><h2>Gol a gol <small id="qt"></small></h2><ul id="gols"></ul><div id="ficha" aria-live="polite"></div></section>
 </main>
-<div id="jogadores"><div id="plantel"><h2>Jogadores <small>gols no Brasileirão desde 2014</small></h2><input id="busca" type="search" placeholder="Procurar jogador" aria-label="Procurar jogador"><ul id="lista"></ul></div><div id="perfil"></div></div>
+<div id="jogadores"><div id="plantel"><h2>Jogadores <small id="desde"></small></h2><input id="busca" type="search" placeholder="Procurar jogador" aria-label="Procurar jogador"><ul id="lista"></ul></div><div id="perfil"></div></div>
 <div id="tend"></div>
-<footer><h2>Jogo a jogo <small>cada quadradinho é um gol · site de torcida, não oficial · dados: PitchAPI</small></h2><div id="linha"></div></footer>
+<footer><h2>Jogo a jogo <small>cada quadradinho é um gol · site de torcida, não oficial · dados: PitchAPI e Wikipédia</small></h2><div id="linha"></div></footer>
 <script src="dados.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const APELIDO={'Éverton':'Everton Cebolinha','Samuel Dias Lino':'Samuel Lino'};
 const DET=JOGOS.filter(j=>+j.t>=2025);
+const COMP={A:'Brasileirão',L:'Libertadores',B:'Copa do Brasil'};
+const naComp=j=>!S.c||(j.c||'A')===S.c;
+const temPos=g=>g.x!==undefined;
 DET.forEach(j=>j.gols.forEach(g=>{g.quem=APELIDO[g.quem]||g.quem}));
-const G=DET.flatMap(j=>j.gols.map(g=>{const vira=g.contra&&g.x<52;return{...g,px:vira?105-g.x:g.x,py:vira?68-g.y:g.y,quem:g.contra?'Gol contra':g.quem,temporada:j.t,data:j.data,jogo_id:j.id,adversario:j.adv,em_casa:j.casa,fla:j.f,tomou:j.a}})).sort((a,b)=>b.data.localeCompare(a.data)||b.min-a.min);
+const G=DET.flatMap(j=>j.gols.map(g=>{const vira=g.contra&&g.x<52;return{...g,c:j.c,px:vira?105-g.x:g.x,py:vira?68-g.y:g.y,quem:g.contra?'Gol contra':g.quem,temporada:j.t,data:j.data,jogo_id:j.id,adversario:j.adv,em_casa:j.casa,fla:j.f,tomou:j.a}})).sort((a,b)=>b.data.localeCompare(a.data)||b.min-a.min);
 // data do jogo|minuto: [nota de beleza, selo]. Terra: top 10 de 15/12/2026; indicado ao Puskás vale 10.
 const BONITO={'2026-11-04|28':[10,'1º na lista do Terra'],'2026-10-18|78':[9.5,'2º na lista do Terra'],'2026-11-18|17':[9,'3º na lista do Terra'],'2026-08-30|89':[8.5,'4º na lista do Terra'],'2026-04-26|31':[8,'5º na lista do Terra'],'2026-08-09|14':[7.5,'6º na lista do Terra'],'2026-04-12|7':[7,'7º na lista do Terra'],'2026-07-23|26':[6.5,'8º na lista do Terra'],'2026-03-12|5':[6,'9º na lista do Terra'],'2026-03-14|45':[5.5,'10º na lista do Terra'],'2025-08-26|59':[10,'Bola de Prata 2025']};
 const NOTAS={};
-DET.forEach(j=>{let f=0,a=0;[...j.gols].sort((x,y)=>x.min-y.min).forEach(g=>{const antes=f-a;if(!g.pro){a++;return}f++;if(g.contra)return;
+DET.forEach(j=>{let f=0,a=0;[...j.gols].sort((x,y)=>x.min-y.min).forEach(g=>{const antes=f-a;if(!g.pro){a++;return}f++;if(g.contra||!temPos(g))return;
   let imp={'-1':6,0:7,1:4}[antes]??(antes<0?3:1);
   if(antes===-1||antes===0)imp+=3*Math.max(0,Math.min(1,(g.min-45)/45));
   if(j.f<j.a)imp/=2;
@@ -258,20 +268,25 @@ DET.forEach(j=>{let f=0,a=0;[...j.gols].sort((x,y)=>x.min-y.min).forEach(g=>{con
 })});
 const num=x=>x.toFixed(1).replace('.',',');
 const ULTIMA=DET.reduce((m,j)=>j.t>m?j.t:m,"");
-const FIL={penalti:['Pênalti',g=>g.lance==='Penalty'],cabeca:['Cabeça',g=>g.parte==='Header'],fora:['De fora da área',g=>!g.area],casa:['Em casa',g=>g.em_casa],visit:['Fora de casa',g=>!g.em_casa]};
-const S={v:'gols',lado:'pro',gk:'',t:ULTIMA,jog:null,jogo:null,gol:null,f:new Set(),perfil:null,ano:''};
+const FIL={penalti:['Pênalti',g=>g.lance==='Penalty'],cabeca:['Cabeça',g=>g.parte==='Header'],fora:['De fora da área',g=>g.area===false],casa:['Em casa',g=>g.em_casa],visit:['Fora de casa',g=>!g.em_casa]};
+const S={c:'',v:'gols',lado:'pro',gk:'',t:ULTIMA,jog:null,jogo:null,gol:null,f:new Set(),perfil:null,ano:''};
 const pe={RightFoot:'pé direito',LeftFoot:'pé esquerdo',Header:'cabeça',OtherBodyParts:'outra parte do corpo'};
 const sit={RegularPlay:'bola rolando',FastBreak:'contra-ataque',Penalty:'pênalti',FreeKick:'falta',FromCorner:'escanteio',SetPiece:'bola parada',ThrowInSetPiece:'lateral'};
 const dia=d=>d.slice(8)+'/'+d.slice(5,7)+(S.t?'':'/'+d.slice(2,4));
 
-function base(){return G.filter(g=>g.pro===(S.lado==='pro')&&(!S.gk||g.goleiro===S.gk)&&(!S.t||g.temporada===S.t)&&[...S.f].every(k=>FIL[k][1](g)))}
+function base(){return G.filter(g=>naComp(g)&&g.pro===(S.lado==='pro')&&(!S.gk||g.goleiro===S.gk)&&(!S.t||g.temporada===S.t)&&[...S.f].every(k=>FIL[k][1](g)))}
 
-const TEMPS=[...new Set(JOGOS.map(j=>j.t))].sort();
-const FEITOS=[],PLANTEL=new Map();
-JOGOS.forEach(j=>{let f=0,a=0;[...j.gols].sort((x,y)=>x.min-y.min).forEach(g=>{const dif=f-a;g.pro?f++:a++;
-  if(g.pro&&!g.contra)FEITOS.push({quem:g.quem,t:j.t,min:g.min,casa:j.casa,dif,pen:g.lance==='Penalty',g:g.x!==undefined?g:null})})});
-FEITOS.forEach(g=>{const p=PLANTEL.get(g.quem)||{nome:g.quem,gols:[],foto:''};p.gols.push(g);if(g.g?.foto)p.foto=g.g.foto;PLANTEL.set(g.quem,p)});
-const ORDEM=[...PLANTEL.values()].sort((a,b)=>b.gols.length-a.gols.length||a.nome.localeCompare(b.nome));
+JOGOS.forEach(j=>j.gols.forEach(g=>{g.quem=APELIDO[g.quem]||g.quem}));
+const FOTOS=new Map(JOGOS.flatMap(j=>j.gols).filter(g=>g.pro&&!g.contra&&g.foto).map(g=>[g.quem,g.foto]));
+let SEL,TEMPS,PLANTEL,ORDEM;
+function monta(){
+  SEL=JOGOS.filter(naComp);TEMPS=[...new Set(SEL.map(j=>j.t))].sort();PLANTEL=new Map();
+  SEL.forEach(j=>{let f=0,a=0;[...j.gols].sort((x,y)=>x.min-y.min).forEach(g=>{const dif=f-a;g.pro?f++:a++;
+    if(!g.pro||g.contra)return;
+    const p=PLANTEL.get(g.quem)||{nome:g.quem,gols:[],foto:FOTOS.get(g.quem)||''};
+    p.gols.push({t:j.t,min:g.min,casa:j.casa,dif,pen:g.lance==='Penalty',g:temPos(g)?g:null});PLANTEL.set(g.quem,p)})});
+  ORDEM=[...PLANTEL.values()].sort((a,b)=>b.gols.length-a.gols.length||a.nome.localeCompare(b.nome));
+}
 const simples=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const lugar=({x,y})=>{const ponta=y<.25||y>.75;return x<.2?'Goleiro':x<.45?(ponta?'Lateral':'Zagueiro'):x<.55?'Volante':x<.8?(ponta?'Ponta':'Meia'):ponta?'Ponta':'Atacante'};
 const titular=(j,nome)=>j.tit?.find(x=>simples(APELIDO[x.n]||x.n)===simples(nome));
@@ -286,15 +301,18 @@ const faixa=m=>Math.min(5,Math.max(0,Math.ceil(m/15)-1));
 const conta=(l,q)=>l.filter(q).length;
 const barras=(rot,series,alt=60,dest=-1)=>{const max=Math.max(1,...series.flat());return`<div class="bars">${rot.map((r,i)=>`<div class="${i===dest?'on':''}${series.length>1?' dupla':''}"><div class="p">${series.map(s=>`<span><b>${s[i]}</b><i style="height:${s[i]/max*alt}px"></i></span>`).join('')}</div><small>${r}</small></div>`).join('')}</div>`};
 const card=(titulo,sub,corpo,cls='')=>`<div class="cd ${cls}"><h2>${titulo} <small>${sub}</small></h2>${corpo}</div>`;
-const CREDITO='<p class="fonte">Só Campeonato Brasileiro. 2025 e 2026: PitchAPI. 2014 a 2024: <a href="https://github.com/adaoduque/Brasileirao_Dataset" target="_blank" rel="noopener">Brasileirao_Dataset, de adaoduque</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY 4.0</a>), com nomes unificados. Site de torcida, não oficial.</p>';
+const CREDITO='<p class="fonte">Libertadores e Copa do Brasil: <a href="https://pt.wikipedia.org/wiki/Clube_de_Regatas_do_Flamengo" target="_blank" rel="noopener">Wikipédia em português</a>, temporadas do Flamengo (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>); falta a Copa do Brasil de 2016. Brasileirão 2025 e 2026: PitchAPI. Brasileirão 2014 a 2024: <a href="https://github.com/adaoduque/Brasileirao_Dataset" target="_blank" rel="noopener">Brasileirao_Dataset, de adaoduque</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY 4.0</a>), com nomes unificados. Site de torcida, não oficial.</p>';
 const inicial=(p,w)=>p.foto?`<img src="${esc(p.foto)}" alt="" width="${w}" height="${w}" loading="lazy">`:`<i class="sem">${esc(p.nome[0])}</i>`;
 
 function lista(){
-  const q=simples($('#busca').value), atual=(PLANTEL.get(S.perfil)||ORDEM[0]).nome;
-  $('#lista').innerHTML=ORDEM.filter(p=>simples(p.nome).includes(q)).map(p=>{const a=p.gols.map(g=>g.t).sort();return`<li><button data-p="${esc(p.nome)}" aria-pressed="${!celular.matches&&p.nome===atual}">${inicial(p,34)}<b>${esc(p.nome)}</b><span class="big">${p.gols.length}</span><small>${a[0]===a.at(-1)?a[0]:a[0]+' a '+a.at(-1)}</small></button></li>`}).join('')||'<li class="vazio">Ninguém com esse nome marcou pelo Fla desde 2014.</li>';
+  const q=simples($('#busca').value), atual=S.perfil||ORDEM[0].nome;
+  $('#desde').textContent=`gols desde ${TEMPS[0]}`;
+  $('#lista').innerHTML=ORDEM.filter(p=>simples(p.nome).includes(q)).map(p=>{const a=p.gols.map(g=>g.t).sort();return`<li><button data-p="${esc(p.nome)}" aria-pressed="${!celular.matches&&p.nome===atual}">${inicial(p,34)}<b>${esc(p.nome)}</b><span class="big">${p.gols.length}</span><small>${a[0]===a.at(-1)?a[0]:a[0]+' a '+a.at(-1)}</small></button></li>`}).join('')||'<li class="vazio">Ninguém com esse nome marcou pelo Fla nesse recorte.</li>';
 }
 function perfil(){
-  const p=PLANTEL.get(S.perfil)||ORDEM[0], seus=p.gols.map(g=>g.t).sort();
+  const p=S.perfil?PLANTEL.get(S.perfil):ORDEM[0];
+  if(!p){$('#perfil').innerHTML=`<div class="topo"><button class="volta" data-volta>‹ Jogadores</button></div><p class="vazio">${esc(S.perfil)} não marcou ${S.c?'na competição escolhida':'nesse período'}. Troque a competição no alto da tela.</p>`;return}
+  const seus=p.gols.map(g=>g.t).sort();
   const anos=TEMPS.slice(TEMPS.indexOf(seus[0]),TEMPS.indexOf(seus.at(-1))+1);
   if(!anos.includes(S.ano))S.ano='';
   const l=p.gols.filter(g=>!S.ano||g.t===S.ano), esq=escalacao(p.nome);
@@ -305,24 +323,24 @@ function perfil(){
   const linha=(r,v)=>`<div>${r}<b>${v}</b></div>`;
   const ponto=g=>{const v=g.contra&&g.x<52;return`<circle cx="${68-(v?68-g.y:g.y)}" cy="${Math.min(105-(v?105-g.x:g.x),37)}" r=".85" fill="#e0121f" stroke="#fff" stroke-width=".2"/>`};
   $('#perfil').innerHTML=`<div class="topo"><button class="volta" data-volta>‹ Jogadores</button><select id="ano" aria-label="Temporada do perfil"><option value="">Todos os anos</option>${anos.map(t=>`<option${t===S.ano?' selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="heroi">${inicial(p,118)}<div class="nome"><h3>${esc(p.nome)}</h3><p>${esq.pos||(esq.banco?'Só saindo do banco':'Sem posição na fonte antiga')}${esq.tit+esq.banco?`<br>2025 e 2026: ${esq.tit} como titular,<br>${esq.banco} vindo do banco`:''}</p></div><div class="tot"><b>${l.length}</b><small>gols ${S.ano?'em '+S.ano:'desde '+anos[0]}</small></div></div>`
+  <div class="heroi">${inicial(p,118)}<div class="nome"><h3>${esc(p.nome)}</h3><p>${esq.pos||(esq.banco?'Só saindo do banco':'Sem posição na fonte antiga')}${esq.tit+esq.banco?`<br>Brasileirão 25 e 26: ${esq.tit} como titular,<br>${esq.banco} vindo do banco`:''}</p></div><div class="tot"><b>${l.length}</b><small>gols ${S.ano?'em '+S.ano:'desde '+anos[0]}</small></div></div>`
   +card('Gols por temporada',anos.length>1?`melhor: ${anos[melhor]}, com ${porAno[melhor]}`:'',barras(anos.map(t=>anos.length>8?t.slice(2):t),[porAno],58,anos.indexOf(S.ano||anos[melhor])),'larga')
   +card('Peso dos gols','placar antes do gol',`<div class="peso">${peso.map(([,c,n])=>`<div style="flex:${n} 1 24px;background:${c}${c==='#f2b705'?';color:#000':''}">${n}</div>`).join('')}</div><div class="leg">${peso.map(([r,c])=>`<span><i style="background:${c}"></i>${r}</span>`).join('')}</div><div class="casa">Em casa<b>${casa}</b><i style="flex:${casa}"></i><i style="flex:${l.length-casa}"></i><b>${l.length-casa}</b>Fora</div>`)
   +card('Em que minuto',l.length?`mais entre ${FAIXAS[pico]}`:'',barras(FAIXAS,[min],48,pico))
-  +card('De onde saiu o chute',d.length?`${d.length} gols de 2025 e 2026`:'',d.length?`<div class="duo"><svg viewBox="8 -2 52 40" role="img" aria-label="Posição dos chutes que viraram gol"><path class="li" d="M8 0H60M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5"/><path d="M30.34 0V-1.6H37.66V0" fill="none" stroke="#fff" stroke-width=".35"/>${d.map(ponto).join('')}</svg><div>${linha('de cabeça',conta(d,g=>g.parte==='Header'))}${linha('de pênalti',conta(d,g=>g.lance==='Penalty'))}${linha('fora da área',conta(d,g=>!g.area))}</div></div>`:`<p class="frase">A posição do chute só existe para 2025 e 2026. De pênalti no período: ${conta(l,g=>g.pen)}.</p>`,'larga')
+  +card('De onde saiu o chute',d.length?`${d.length} gols do Brasileirão 2025 e 2026`:'',d.length?`<div class="duo"><svg viewBox="8 -2 52 40" role="img" aria-label="Posição dos chutes que viraram gol"><path class="li" d="M8 0H60M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5"/><path d="M30.34 0V-1.6H37.66V0" fill="none" stroke="#fff" stroke-width=".35"/>${d.map(ponto).join('')}</svg><div>${linha('de cabeça',conta(d,g=>g.parte==='Header'))}${linha('de pênalti',conta(d,g=>g.lance==='Penalty'))}${linha('fora da área',conta(d,g=>!g.area))}</div></div>`:`<p class="frase">A posição do chute só existe no Brasileirão de 2025 e 2026. De pênalti no período: ${conta(l,g=>g.pen)}.</p>`,'larga')
   +(d.length?`<button class="ver" data-ver="${esc(p.nome)}">Ver os gols de ${esc(p.nome)} no mapa da trave</button>`:'')+CREDITO;
 }
 function tendencias(){
-  const r=TEMPS.map(t=>{const js=JOGOS.filter(j=>j.t===t), media=c=>{const l=js.filter(j=>j.casa===c);return l.length?l.reduce((s,j)=>s+j.f,0)/l.length:0};
+  const r=TEMPS.map(t=>{const js=SEL.filter(j=>j.t===t), media=c=>{const l=js.filter(j=>j.casa===c);return l.length?l.reduce((s,j)=>s+j.f,0)/l.length:0};
     const art=ORDEM.map(p=>[p.nome,conta(p.gols,g=>g.t===t)]).sort((a,b)=>b[1]-a[1])[0], f=js.reduce((s,j)=>s+j.f,0);
-    return{t,f,a:js.reduce((s,j)=>s+j.a,0),casa:media(true),fora:media(false),art,dep:Math.round(art[1]/f*100)}});
+    return{t,f,a:js.reduce((s,j)=>s+j.a,0),casa:media(true),fora:media(false),art,dep:Math.round(art[1]/(f||1)*100)}});
   const u=r.at(-1), rot=TEMPS.map(t=>t.slice(2));
-  const maxF=r.reduce((m,x)=>x.f>m.f?x:m), minA=r.reduce((m,x)=>x.a<m.a?x:m), dmax=r.reduce((m,x)=>x.dep>m.dep?x:m);
-  const todos=JOGOS.flatMap(j=>j.gols), band=pro=>FAIXAS.map((_,i)=>conta(todos,g=>g.pro===pro&&faixa(g.min)===i));
+  const maxF=r.reduce((m,x)=>x.f>m.f?x:m), minA=r.filter(x=>S.c==='A'||x.t!=='2016').reduce((m,x)=>x.a<m.a?x:m), dmax=r.reduce((m,x)=>x.dep>m.dep?x:m);
+  const todos=SEL.flatMap(j=>j.gols), band=pro=>FAIXAS.map((_,i)=>conta(todos,g=>g.pro===pro&&faixa(g.min)===i));
   const bf=band(true), bc=band(false), pf=bf.indexOf(Math.max(...bf));
   const leg=(a,b)=>`<div class="leg"><span><i style="background:var(--r)"></i>${a}</span><span><i style="background:#6d5f59"></i>${b}</span></div>`;
   const frase=s=>`<p class="frase">${s}</p>`;
-  $('#tend').innerHTML=card('Feitos e sofridos',`${r[0].t} a ${u.t}`,frase(`Mais gols feitos: ${maxF.t} (${maxF.f}). Menos sofridos: ${minA.t} (${minA.a}).`)+barras(rot,[r.map(x=>x.f),r.map(x=>x.a)],100)+leg('feitos','sofridos'),'larga')
+  $('#tend').innerHTML=card('Feitos e sofridos',`${r[0].t} a ${u.t}${S.c?' · '+COMP[S.c]:''}`,frase(`Mais gols feitos: ${maxF.t} (${maxF.f}). Menos sofridos: ${minA.t} (${minA.a}).`)+barras(rot,[r.map(x=>x.f),r.map(x=>x.a)],100)+leg('feitos','sofridos'),'larga')
   +card('Em que parte do jogo','todos os anos somados',frase(`O Fla marca mais no trecho ${FAIXAS[pf]} minutos.`)+barras(FAIXAS,[bf,bc],90)+leg('feitos','sofridos'))
   +card('Peso do artilheiro','% dos gols do time',frase(`Ano mais dependente: ${dmax.t}, ${esc(dmax.art[0])} com ${dmax.dep}%. Em ${u.t}: ${esc(u.art[0])}, ${u.art[1]} de ${u.f}.`)+barras(rot,[r.map(x=>x.dep)],90,r.indexOf(dmax)))
   +card('Casa e fora','gols feitos por jogo',frase(`Em ${u.t}: ${num(u.casa)} em casa e ${num(u.fora)} fora. Em casa rendeu mais em ${conta(r,x=>x.casa>x.fora)} de ${r.length} temporadas.`)+`<div class="bars">${r.map(x=>`<div><div class="p">${[x.casa,x.fora].map(v=>`<span title="${num(v)}"><i style="height:${v*40}px"></i></span>`).join('')}</div><small>${x.t.slice(2)}</small></div>`).join('')}</div>`+leg('em casa','fora'),'larga')+CREDITO;
@@ -358,13 +376,14 @@ function desenho(){
 
   const rk=S.v==='rk';
   if(rk||celular.matches)$('#mapas').append($('#ficha'));else $('#gols').after($('#ficha'));
-  const jogos=DET.filter(j=>!S.t||j.t===S.t);
+  const jogos=DET.filter(j=>naComp(j)&&(!S.t||j.t===S.t));
+  const comPos=v.filter(temPos);
   const n=(q,l)=>`<div class="n"><b class="big">${q}</b><span>${l}</span></div>`;
-  const pct=q=>v.length?Math.round(q/v.length*100)+'%':'–';
+  const pct=q=>comPos.length?Math.round(q/comPos.length*100)+'%':'–';
   const c=k=>v.filter(FIL[k][1]).length, fora=c('fora');
-  $('#nums').innerHTML=n(v.length,S.jog?'gols de '+esc(S.jog):sof?'gols sofridos':'gols feitos')+n((jogos.reduce((s,j)=>s+(sof?j.a:j.f),0)/jogos.length).toFixed(1).replace('.',','),`gols por jogo em ${jogos.length} jogos`)+n(pct(v.length-fora),'de dentro da área')+n(fora,'de fora da área')+n(c('penalti'),'de pênalti')+n(c('cabeca'),'de cabeça');
+  $('#nums').innerHTML=n(v.length,S.jog?'gols de '+esc(S.jog):sof?'gols sofridos':'gols feitos')+n((jogos.reduce((s,j)=>s+(sof?j.a:j.f),0)/(jogos.length||1)).toFixed(1).replace('.',','),`gols por jogo em ${jogos.length} jogos`)+n(pct(comPos.length-fora),'de dentro da área')+n(comPos.length?fora:'–','de fora da área')+n(c('penalti'),'de pênalti')+n(comPos.length?c('cabeca'):'–','de cabeça');
 
-  const m=new Map();doJogo.forEach(g=>{const e=m.get(g.quem)||{q:0,img:g.contra?'':g.foto};e.q++;m.set(g.quem,e)});
+  const m=new Map();doJogo.forEach(g=>{const e=m.get(g.quem)||{q:0,img:g.contra?'':FOTOS.get(g.quem)};e.q++;m.set(g.quem,e)});
   const art=[...m].sort((a,b)=>b[1].q-a[1].q);
   $('#jog').innerHTML=art.map(([nome,e])=>`<li><button data-j="${esc(nome)}" aria-pressed="${S.jog===nome}">${e.img?`<img src="${esc(e.img)}" alt="" width="30" height="30" loading="lazy">`:'<i class="sem"></i>'}<b>${esc(nome)}</b><span class="big">${e.q}</span><span class="bar"><i style="width:${e.q/art[0][1].q*100}%"></i></span></button></li>`).join('');
 
@@ -380,19 +399,21 @@ function desenho(){
     $('#rk').innerHTML=lista.map(g=>{const n=NOTAS[g.id];return`<li><button class="lin" data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big pos">${pos(g)}</span>${g.foto?`<img src="${esc(g.foto)}" alt="" width="30" height="30" loading="lazy">`:'<span class="foto"></span>'}<span><b>${esc(g.quem)}</b><small>${n.selo?`<mark>${n.selo}</mark> · `:''}${quando(g)}</small></span>${barra(n.bon)}${barra(n.dif)}${barra(n.imp)}<span class="big">${num(n.media)}</span></button></li>`}).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
     noMapa=lista.filter((g,i)=>i<10||g.id===S.gol);
   }
-  const ordem=[...noMapa].sort((a,b)=>(a.id===S.gol)-(b.id===S.gol));
+  const ordem=noMapa.filter(temPos).sort((a,b)=>(a.id===S.gol)-(b.id===S.gol));
   const ponto=(g,x,y,r)=>`<circle class="pt${g.id===S.gol?' on':''}" data-g="${g.id}" cx="${x}" cy="${y}" r="${g.id===S.gol?r*1.5:r}"><title>${esc(g.quem)}, ${g.min}' x ${esc(g.adversario)}</title></circle>`;
   let rede='';for(let x=0;x<=7.33;x+=.305)rede+=`M${x} 0V2.44`;for(let y=.305;y<2.44;y+=.305)rede+=`M0 ${y}H7.32`;
   $('#trave').innerHTML=`<path d="${rede}" class="li" style="opacity:.35"/><path d="M0 2.5V0H7.32V2.5" fill="none" stroke="#fff" stroke-width=".11"/><path d="M-.7 2.5H8.02" class="li"/>`+ordem.map(g=>ponto(g,37.66-g.gy,2.44-g.gz,.075)).join('');
 
-  const at=ordem.find(g=>g.id===S.gol);
+  const at=ordem.find(g=>g.id===S.gol), sel=v.find(g=>g.id===S.gol);
+  $('#nota').textContent=!S.c?'metade de ataque · só Brasileirão':S.c==='A'?'metade de ataque':'sem posição nas copas';
   const cy=g=>Math.min(105-g.px,37);
   $('#campo').innerHTML=`<path class="li" d="M0 40V0H68V40M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5"/><circle cx="34" cy="11" r=".3" fill="#6d5f59"/><path d="M30.34 0V-1.6H37.66V0" fill="none" stroke="#fff" stroke-width=".3"/>`+(at?`<line x1="${68-at.py}" y1="${cy(at)}" x2="${at.gy?68-at.gy:34}" y2="0" stroke="#f2b705" stroke-width=".25" stroke-dasharray="1 .6"/>`:'')+ordem.map(g=>ponto(g,68-g.py,cy(g),.6)).join('');
 
   $('#qt').textContent=v.length+(v.length===1?' gol':' gols');
-  $('#gols').innerHTML=v.map(g=>`<li><button data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big">${g.min}'</span><b>${esc(g.quem)}</b><em>${dia(g.data)}<br>${g.fla} x ${g.tomou}</em><small>${g.em_casa?'em casa x':'fora x'} ${esc(g.adversario)}</small></button></li>`).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
+  $('#gols').innerHTML=v.map(g=>`<li><button data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big">${g.min}'</span><b>${esc(g.quem)}</b><em>${dia(g.data)}<br>${g.fla} x ${g.tomou}</em><small>${g.em_casa?'em casa x':'fora x'} ${esc(g.adversario)}${g.c?' · '+COMP[g.c]:''}</small></button></li>`).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
 
-  $('#ficha').innerHTML=at?`<div class="big">${esc(at.quem)}</div><p>${at.min}' · ${pe[at.parte]} · ${sit[at.lance]||at.lance}<br>Chance de gol neste chute: ${Math.round(at.xg*100)}% · goleiro: ${esc(at.goleiro??'sem registro')}</p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`gol ${at.quem} Flamengo x ${at.adversario} ${dia(at.data)} ${at.data.slice(0,4)}`)}">Procurar o vídeo deste gol</a>`:'<p>Escolha outro filtro para ver um gol.</p>';
+  const video=g=>`<a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`gol ${g.quem} Flamengo x ${g.adversario} ${dia(g.data)} ${g.data.slice(0,4)}`)}">Procurar o vídeo deste gol</a>`;
+  $('#ficha').innerHTML=sel&&!temPos(sel)&&!rk?`<div class="big">${esc(sel.quem)}</div><p>${sel.min}' · ${COMP[sel.c]}${sel.lance==='Penalty'?' · pênalti':''}<br>Sem posição do chute para este gol.</p>${video(sel)}`:at?`<div class="big">${esc(at.quem)}</div><p>${at.min}' · ${pe[at.parte]} · ${sit[at.lance]||at.lance}<br>Chance de gol neste chute: ${Math.round(at.xg*100)}% · goleiro: ${esc(at.goleiro??'sem registro')}</p>${video(at)}`:'<p>Escolha outro filtro para ver um gol.</p>';
 
   const porJogo=new Map();b.filter(g=>!S.jog||g.quem===S.jog).forEach(g=>porJogo.set(g.jogo_id,(porJogo.get(g.jogo_id)||0)+1));
   $('#linha').innerHTML=jogos.map(j=>{const q=porJogo.get(j.id)||0,t=`${dia(j.data)} ${j.casa?'em casa':'fora'} x ${j.adv}: ${j.f} x ${j.a}`;return`<button data-jogo="${j.id}" aria-pressed="${S.jogo===j.id}" title="${esc(t)}" aria-label="${esc(t)}">${'<i></i>'.repeat(q)||'<i class="z"></i>'}<span>${S.t?j.adv.startsWith('Atlético')?'CAM':esc(j.adv.replace(/^(Atlético|Athletico|RB|São)[ -]/,'').slice(0,3).toUpperCase()):''}</span></button>`}).join('');
@@ -416,10 +437,12 @@ document.addEventListener('click',e=>{
   if(d.g&&celular.matches)$('#mapas').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 });
 $('#busca').addEventListener('input',lista);
+$('#comp').addEventListener('change',e=>{Object.assign(S,{c:e.target.value,jog:null,jogo:null,gk:'',gol:null,ano:''});monta();desenho()});
 document.addEventListener('change',e=>{if(e.target.id==='ano'){S.ano=e.target.value;perfil()}});
 celular.addEventListener('change',desenho);
 $('#gk').addEventListener('change',e=>{S.gk=e.target.value;desenho()});
 $('#temp').innerHTML=[...new Set(DET.map(j=>j.t))].sort().map(t=>`<button data-t="${t}">${t}</button>`).join('')+'<button data-t="">Todas</button>';
+monta();
 rota();
 </script>
 </body>

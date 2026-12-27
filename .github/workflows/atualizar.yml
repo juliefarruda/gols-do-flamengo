@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/historico.json site/dados.js
+          git add dados/historico.json dados/copas.json site/dados.js
           git diff --cached --quiet || (git commit -m "Atualiza gols" && git push)
       - name: Manter o agendamento ligado
         env:

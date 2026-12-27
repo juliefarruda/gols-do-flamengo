@@ -55,12 +55,26 @@ foreach ($t in $temporadas) {
     }
 }
 
+# Titulares do Flamengo (nome e lugar no campo), para os perfis de jogador.
+foreach ($v in $jogos.Values) {
+    if ($v.PSObject.Properties['tit']) { continue }
+    try {
+        $m = Get-Api "/matches/$($v.id)/lineups"
+        $lado = if ($v.casa) { $m.home } else { $m.away }
+        $tit = @($lado.starters | ForEach-Object { [pscustomobject]@{ n = $_.name; x = $_.pitch_x; y = $_.pitch_y } })
+        if ($tit.Count) { $v | Add-Member -NotePropertyName tit -NotePropertyValue $tit }
+    } catch { $avisos += "$($v.data): sem escalacao" }
+    Start-Sleep -Milliseconds 150
+}
+
 foreach ($v in $jogos.Values) { if ($v.data -is [datetime]) { $v.data = $v.data.ToString('yyyy-MM-dd') } }
 $lista = @($jogos.Values | Sort-Object data)
 $json = ConvertTo-Json -InputObject $lista -Depth 6 -Compress
 New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'dados'), (Join-Path $PSScriptRoot 'site') | Out-Null
 [IO.File]::WriteAllText($arquivo, $json)
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'site/dados.js'), "window.JOGOS=$json;")
+# 2014 a 2024 vem de dados/antigo.json (ver importar-antigo.py)
+$antigos = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'dados/antigo.json'))
+[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'site/dados.js'), "window.JOGOS=$antigos.concat($json);")
 
 "jogos: $($lista.Count)"
 $lista | Group-Object t | ForEach-Object {

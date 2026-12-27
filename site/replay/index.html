@@ -39,13 +39,14 @@ input{accent-color:var(--r);flex:1;min-width:140px}
 #nota{position:fixed;right:20px;bottom:66px;font-size:11px;color:var(--mu);text-align:right;text-shadow:0 1px 3px #000;max-width:330px;pointer-events:none}
 #erro{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-size:18px}
 @media(max-width:760px){#tarja h1{font-size:38px}#tarja{bottom:130px}#nota{display:none}#placar{font-size:17px}#rep{display:none}}
-#carga{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:800 26px var(--d);letter-spacing:.04em;z-index:2;pointer-events:none;font-variant-numeric:tabular-nums}
+#volta{color:var(--tx);text-decoration:none;font-weight:600;background:#161212d9;border:1px solid #ffffff22;padding:8px 13px}#volta:hover{border-color:var(--tx)}#volta:focus-visible{outline:2px solid var(--ou);outline-offset:2px}#carga{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:800 26px var(--d);letter-spacing:.04em;z-index:2;pointer-events:none;font-variant-numeric:tabular-nums}
 progress{appearance:none;width:min(280px,70vw);height:6px;border:0;background:#ffffff1f;accent-color:var(--r)}
 progress::-webkit-progress-bar{background:#ffffff1f}
 progress::-webkit-progress-value{background:var(--r)}
 progress::-moz-progress-bar{background:var(--r)}
-@media(max-width:760px){#tarja{bottom:196px}#tarja dl div{padding:6px 10px}}
+@media(max-width:760px){#tarja{bottom:196px;right:20px}#tarja dl{flex-wrap:wrap;width:auto;max-width:max-content}#tarja dl div{padding:6px 10px;flex:1 0 auto}}
 </style>
+<script src="../dados.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -60,7 +61,7 @@ progress::-moz-progress-bar{background:var(--r)}
 <div class="hud" id="gol">GOL!</div>
 <p id="nota">Reais: ponto do chute e onde a bola passou no gol. Movimentos, curva e velocidade são ilustrativos.</p>
 <footer>
-  <button id="play">Pausar</button>
+  <a id="volta" href="../">‹ Site</a><button id="play">Pausar</button>
   <input id="t" type="range" min="0" max="1000" value="0" aria-label="Momento do lance">
   <div id="cams" role="group" aria-label="Câmera"></div>
   <button id="lento" aria-pressed="true">Câmera lenta</button>
@@ -82,6 +83,34 @@ const LEVE=matchMedia('(max-width:760px), (pointer:coarse)').matches;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=(k,a=0,b=1)=>Math.max(a,Math.min(b,k)),mix=(a,b,k)=>a+(b-a)*k;
 const suave=k=>{k=clamp(k);return k*k*(3-2*k)};
+
+// ---------- qual gol ----------
+// sigla, camisa 1, camisa 2, calção, meia
+const TIMES={'Athletico Paranaense':['CAP','#c8101a','#141012','#141012','#c8101a'],'Atlético-MG':['CAM','#f4f4f4','#141012','#141012','#f4f4f4'],
+  'Bahia':['BAH','#f4f4f4','#f4f4f4','#1456a8','#d5101c'],'Botafogo RJ':['BOT','#f4f4f4','#141012','#141012','#8d8d93'],'Ceara':['CEA','#f4f4f4','#141012','#141012','#f4f4f4'],
+  'Chapecoense':['CHA','#0b8a45','#0b8a45','#f4f4f4','#0b8a45'],'Corinthians':['COR','#f4f4f4','#f4f4f4','#141012','#f4f4f4'],'Coritiba':['CFC','#f4f4f4','#0c6b45','#141012','#f4f4f4'],
+  'Cruzeiro':['CRU','#1b46b4','#1b46b4','#f4f4f4','#1b46b4'],'Fluminense':['FLU','#7a1232','#0d6b47','#f4f4f4','#7a1232'],'Fortaleza':['FOR','#1d4fa8','#c8101a','#1d4fa8','#f4f4f4'],
+  'Grêmio':['GRE','#1d86d6','#10151c','#141012','#f4f4f4'],'Internacional':['INT','#c8101a','#c8101a','#f4f4f4','#c8101a'],'Juventude':['JUV','#0b8a45','#f4f4f4','#f4f4f4','#0b8a45'],
+  'Mirassol':['MIR','#f2c600','#f2c600','#0c6b45','#f2c600'],'Palmeiras':['PAL','#0b6b3f','#0b6b3f','#f4f4f4','#0b6b3f'],'RB Bragantino':['RBB','#f4f4f4','#f4f4f4','#d5101c','#f4f4f4'],
+  'Remo':['REM','#12306b','#12306b','#f4f4f4','#12306b'],'Santos':['SAN','#f4f4f4','#f4f4f4','#f4f4f4','#f4f4f4'],'Sport Recife':['SPT','#c8101a','#141012','#141012','#c8101a'],
+  'São Paulo':['SAO','#f4f4f4','#f4f4f4','#f4f4f4','#f4f4f4'],'Vasco da Gama':['VAS','#141012','#141012','#141012','#141012'],'Vitória':['VIT','#c8101a','#141012','#f4f4f4','#c8101a']};
+const FLA=['FLA','#c8101a','#121012','#f1eee8','#c8101a'];
+const G=(()=>{
+  const id=new URLSearchParams(location.search).get('g')||'s_2hnAKp';
+  for(const j of window.JOGOS||[]){
+    const i=j.gols.findIndex(g=>g.id===id&&g.x!==undefined);if(i<0)continue;
+    const g=j.gols[i],antes=[...j.gols].sort((a,b)=>a.min-b.min),ant=antes.slice(0,antes.indexOf(g));
+    const vira=g.contra&&g.x<52,adv=TIMES[j.adv]||[j.adv.slice(0,3).toUpperCase(),'#d9d9de','#d9d9de','#3a3b42','#d9d9de'];
+    const apelido={'Éverton':'Everton Cebolinha','Samuel Dias Lino':'Samuel Lino'};
+    return{...g,quem:apelido[g.quem]||g.quem,data:j.data,adv,f:ant.filter(x=>x.pro).length,a:ant.filter(x=>!x.pro).length,
+      cx:34-(vira?68-g.y:g.y),cz:Math.max(.8,105-(vira?105-g.x:g.x)),
+      kit:g.pro!==g.contra?FLA:adv,kitGol:g.pro?adv:FLA};
+  }
+  document.getElementById('erro').textContent='Este gol não tem replay.';document.getElementById('erro').style.display='grid';
+  document.getElementById('carga')?.remove();window.pronto=true;throw new Error('gol sem dados');
+})();
+const CABECA=G.parte==='Header',PARADA=G.lance==='Penalty'||G.lance==='FreeKick',CRUZA=!PARADA&&(CABECA||G.lance==='FromCorner');
+const LADO=G.cx>=0?1:-1;
 let semente=7;const rnd=()=>(semente=(semente*16807)%2147483647)/2147483647;
 
 const ren=new THREE.WebGLRenderer({antialias:true});
@@ -95,8 +124,8 @@ const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,300);
 // ---------- luz ----------
 {const pm=new THREE.PMREMGenerator(ren);cena.environment=pm.fromScene(new RoomEnvironment(),.04).texture;cena.environmentIntensity=.42}
 function luz(cor,int,x,y,z,sombra){
-  const l=new THREE.DirectionalLight(cor,int);l.position.set(x,y,z);l.target.position.set(3,0,4);cena.add(l,l.target);
-  if(sombra){l.castShadow=true;l.shadow.mapSize.set(LEVE?1024:4096,LEVE?1024:4096);Object.assign(l.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:60});l.shadow.bias=-.0003;l.shadow.normalBias=.02;l.shadow.radius=5}
+  const l=new THREE.DirectionalLight(cor,int);l.position.set(x,y,z);l.target.position.set(G.cx*.5,0,G.cz*.5);cena.add(l,l.target);
+  if(sombra){l.castShadow=true;l.shadow.mapSize.set(LEVE?1024:4096,LEVE?1024:4096);Object.assign(l.shadow.camera,(r=>({left:-r,right:r,top:r,bottom:-r,near:1,far:80}))(Math.max(12,Math.hypot(G.cx,G.cz)*.65)));l.shadow.bias=-.0003;l.shadow.normalBias=.02;l.shadow.radius=5}
 }
 // principal quente pela frente e dois contraluzes frios para recortar o corpo do fundo escuro
 luz('#fff0de',2.5,13,17,15,true);luz('#dfe9ff',2.6,-10,10,-13);luz('#dfe9ff',1.7,15,9,-12);
@@ -110,7 +139,7 @@ function malha(geo,m,pai=cena,sombra=true){const o=new THREE.Mesh(geo,m);o.castS
 const gramaTx=tela(4096,3277,(c,w,h)=>{
   const px=w/80,X=x=>(x+40)*px,Z=z=>(z+8)*px;
   c.fillStyle='#0d0e11';c.fillRect(0,0,w,h);
-  const g=c.createRadialGradient(X(3),Z(5),0,X(3),Z(5),24*px);g.addColorStop(0,'#25272d');g.addColorStop(.45,'#17181c');g.addColorStop(1,'#0d0e1100');
+  const g=c.createRadialGradient(X(G.cx*.5),Z(G.cz*.6),0,X(G.cx*.5),Z(G.cz*.6),24*px);g.addColorStop(0,'#25272d');g.addColorStop(.45,'#17181c');g.addColorStop(1,'#0d0e1100');
   c.fillStyle=g;c.fillRect(0,0,w,h);
   c.strokeStyle='#b4b7bf';c.lineWidth=.12*px;
   c.strokeRect(X(-34),Z(0),68*px,52.5*px);c.strokeRect(X(-20.16),Z(0),40.32*px,16.5*px);c.strokeRect(X(-9.16),Z(0),18.32*px,5.5*px);
@@ -128,7 +157,8 @@ const branco=mat({color:'#ffffff',roughness:.35,emissive:'#333333'});
 [-3.66,3.66].forEach(x=>malha(new THREE.CylinderGeometry(.06,.06,2.44,20),branco).position.set(x,1.22,0));
 const trav=malha(new THREE.CylinderGeometry(.06,.06,7.44,20),branco);trav.rotation.z=Math.PI/2;trav.position.set(0,2.44,0);
 const fundoZ=y=>-2.1+.55*(y/2.44);
-const impacto=V(1.45,.16,0),destino=V(.55,.16,fundoZ(.16));
+const impacto=V(clamp(34-G.gy,-3.5,3.5),clamp(G.gz,.11,2.3),0);
+const destino=V(clamp(impacto.x+(impacto.x-G.cx)/G.cz*1.6,-3.55,3.55),impacto.y,fundoZ(impacto.y));
 const redeMat=new THREE.LineBasicMaterial({color:'#c9ccd6',transparent:true,opacity:.34});
 const fios=[];
 function pano(nu,nv,fn){
@@ -292,7 +322,7 @@ async function baixa(url,total){
     const pc=Math.min(100,Math.round(lido/total*100));$('#barra').value=pc;$('#passo').textContent=`Carregando jogadores ${pc}%`}
   return new Blob(partes).arrayBuffer();
 }
-const gltf=await baixa('jogadores.glb',4258044).then(b=>new GLTFLoader().parseAsync(b,''))
+const gltf=await baixa('jogadores.glb',4357824).then(b=>new GLTFLoader().parseAsync(b,''))
   .catch(e=>{$('#carga').remove();$('#erro').style.display='grid';throw e});
 $('#passo').textContent='Montando o lance…';
 
@@ -348,20 +378,28 @@ function jogador(obj){
 }
 const copia=clonar(base);
 const pedro=jogador(base),goleiro=jogador(copia);
-uniforme(base,'fla','#c8101a','#121012','#f1eee8','#c8101a','#121012');
-uniforme(copia,'gk','#f2b705','#f2b705','#17151a','#f2b705','#f2b705');
+uniforme(base,'linha',G.kit[1],G.kit[2],G.kit[3],G.kit[4],G.kit[4]);
+const corGk=G.kitGol[1]==='#f2c600'?'#22b8a0':'#f2b705';
+uniforme(copia,'gk',corGk,corGk,'#17151a',corGk,corGk);
 
 // ---------- o lance ----------
-const chute=V(5.55,.11,7.33);
+const chute=V(G.cx,CABECA?1.85:.11,G.cz);
 const dir=impacto.clone().sub(chute).setY(0).normalize(),direita=V(-dir.z,0,dir.x);
-const TC=1.5,VOO=.38,TI=TC+VOO,TR=TI+.11,DUR=5.6;
-function voo(k){const p=chute.clone().lerp(impacto,k);p.y+=.32*Math.sin(Math.PI*k);p.addScaledVector(direita,.22*Math.sin(Math.PI*k));return p}
+const DIST=chute.distanceTo(impacto);
+const TC=1.5,VOO=clamp(DIST/24,.28,1.2),TI=TC+VOO,TR=TI+.11,DUR=TI+3.7;
+const ARCO=CABECA?.15:G.lance==='FreeKick'?1.5:clamp((DIST-6)*.05,.12,1.3),CURVA=G.lance==='Penalty'?0:.22*clamp(DIST/9,.5,2);
+function voo(k){const p=chute.clone().lerp(impacto,k);p.y+=ARCO*Math.sin(Math.PI*k);p.addScaledVector(direita,CURVA*Math.sin(Math.PI*k));return p}
+// cruzamento: de onde a bola vem não está nos dados
+const cruz=G.lance==='FromCorner'?V(-LADO*33.8,.11,.3):V(LADO*22,.3,chute.z+7);
 function posBola(t){
-  if(t<TC){const k=suave((t-.55)/(TC-.55));return chute.clone().addScaledVector(dir,-(1-k)*1.3)}
+  if(t<TC){
+    if(PARADA)return chute.clone();
+    if(CRUZA){const k=clamp((t-.3)/(TC-.3)),p=cruz.clone().lerp(chute,k);p.y+=3*Math.sin(Math.PI*k);return p}
+    const k=suave((t-.55)/(TC-.55));return chute.clone().addScaledVector(dir,-(1-k)*1.3)}
   if(t<TI)return voo((t-TC)/VOO);
   if(t<TR)return impacto.clone().lerp(destino,(t-TI)/(TR-TI));
   const s=t-TR,k=1-Math.exp(-3*s);
-  const p=destino.clone();p.x-=.7*k;p.z+=.75*k;p.y=.11+Math.abs(Math.sin(s*7))*.3*Math.exp(-3*s);return p;
+  const p=destino.clone();p.x-=.4*k*Math.sign(destino.x-chute.x);p.z+=.75*k;p.y=mix(destino.y,.11,clamp(s*3))+Math.abs(Math.sin(s*7))*.3*Math.exp(-3*s);return p;
 }
 const bola=(()=>{
   const g=new THREE.IcosahedronGeometry(.11,12),ico=new THREE.IcosahedronGeometry(1,0).attributes.position,v=[];
@@ -378,22 +416,29 @@ const anel=malha(new THREE.RingGeometry(.22,.29,48),new THREE.MeshBasicMaterial(
 anel.rotation.x=-Math.PI/2;anel.position.set(chute.x,.012,chute.z);
 
 // acha no clipe o instante do toque: o pé mais rápido
-const contatoClip=(()=>{
+const NOME=CABECA?'cabeceio':'chute';
+const contatoClip=CABECA?(()=>{
+  const cab=pedro.osso(/Head$/),N=150,d=A.cabeceio.dur,s=[];
+  for(let i=0;i<=N;i++){const tc=d*i/N;pedro.pose([['cabeceio',tc,1]]);s.push({tc,p:cab.getWorldPosition(V()).add(A.cabeceio.desl(tc))})}
+  const alto=Math.max(...s.map(x=>x.p.y));let melhor=s[N>>1],v=-1e9;
+  for(let i=1;i<=N;i++){const k=s[i].p.z-s[i-1].p.z;if(s[i].p.y>alto-.2&&k>v){v=k;melhor=s[i]}}
+  return{...melhor,vel:V(0,0,1),j:0};
+})():(()=>{
   const pes=[pedro.osso(/RightToeBase$/),pedro.osso(/LeftToeBase$/)],N=150,d=A.chute.dur;let melhor={v:0};const antes=[];
   for(let i=0;i<=N;i++){const tc=d*i/N;pedro.pose([['chute',tc,1]]);
     pes.forEach((pe,j)=>{const p=pe.getWorldPosition(V()).add(A.chute.desl(tc));
       if(antes[j]&&p.y<.6){const vel=p.clone().sub(antes[j]).setY(0),v=vel.length();if(v>melhor.v)melhor={v,tc,p,vel,j}}antes[j]=p})}
   return melhor;
 })();
-if(contatoClip.j===1)pedro.espelho.scale.x=-1; // Pedro finaliza de direita
+if(!CABECA&&(contatoClip.j===1)!==(G.parte==='LeftFoot'))pedro.espelho.scale.x=-1;
 const sx=pedro.espelho.scale.x;
 const espelha=p=>V(p.x*sx,p.y,p.z);
 const angDir=Math.atan2(dir.x,dir.z);
 const vc=espelha(contatoClip.vel),yawChute=angDir-Math.atan2(vc.x,vc.z),cima=V(0,1,0);
-const origem=chute.clone().addScaledVector(dir,-.1).sub(espelha(contatoClip.p).applyAxisAngle(cima,yawChute)).setY(0);
-const noChute=tc=>origem.clone().add(espelha(A.chute.desl(tc)).applyAxisAngle(cima,yawChute));
-const T0=TC-contatoClip.tc,T1=T0+A.chute.dur;
-const festaDe=noChute(A.chute.dur),festaPara=V(9,0,2.2);
+const origem=chute.clone().addScaledVector(dir,CABECA?-.16:-.1).sub(espelha(contatoClip.p).applyAxisAngle(cima,yawChute)).setY(0);
+const noChute=tc=>origem.clone().add(espelha(A[NOME].desl(tc)).applyAxisAngle(cima,yawChute));
+const T0=TC-contatoClip.tc,T1=T0+A[NOME].dur;
+const festaDe=noChute(A[NOME].dur),festaPara=G.contra?festaDe.clone().addScaledVector(dir,.01):V(LADO*9,0,2.2);
 function animaPedro(t){
   const J=pedro,tc=t-T0,entra=suave((tc+.15)/.3),sai=suave((t-(T1-.35))/.4);
   let pos,yaw=yawChute;
@@ -402,18 +447,18 @@ function animaPedro(t){
   else{const s=t-T1,k=clamp(s/3),d=festaPara.clone().sub(festaDe);pos=festaDe.clone().addScaledVector(d,suave(k));}
   if(sai>0){const d=festaPara.clone().sub(festaDe),alvo=Math.atan2(d.x,d.z);yaw+=Math.atan2(Math.sin(alvo-yaw),Math.cos(alvo-yaw))*sai}
   const pesoChute=entra*(1-sai);
-  J.pose([['chute',tc,pesoChute],['corrida',t,1-pesoChute,true]]);
-  J.raiz.position.copy(pos);J.raiz.rotation.y=yaw;
+  J.pose([[NOME,tc,pesoChute],[G.contra?'espera':'corrida',t,1-pesoChute,true]]);
+  J.raiz.position.copy(pos);if(CABECA)J.raiz.position.y=(chute.y-contatoClip.p.y)*(1-suave((Math.abs(t-TC)-.08)/.45));J.raiz.rotation.y=yaw;
 }
-const gk0=V(.95,0,1.05);
+const gk0=V(clamp(G.cx*.15,-1,1),0,G.lance==='Penalty'?.25:1.05);
 // instante do mergulho: quando o quadril anda mais rápido no chão
 const salto=(()=>{let m={v:0,t:0,x:0},max=0;const d=A.defesa.dur;
   for(let s=0;s<d;s+=1/30){const a=A.defesa.desl(s),b=A.defesa.desl(s+1/30),v=a.distanceTo(b);if(v>m.v)m={v,t:s};if(Math.abs(a.x)>Math.abs(max))max=a.x}
   return{t:m.t,x:max}})();
-if(salto.x<0)goleiro.espelho.scale.x=-1; // precisa cair para o lado da bola
-const freio=Math.min(1,.7/Math.abs(salto.x||1));
+if(Math.sign(salto.x||1)!==(Math.sign(impacto.x-gk0.x)||1))goleiro.espelho.scale.x=-1;
+const freio=Math.min(1,clamp(Math.abs(impacto.x-gk0.x)*.55,.15,1.7)/Math.abs(salto.x||1));
 function animaGoleiro(t){
-  const J=goleiro,tc=salto.t+(t-(TC+.3)),peso=suave((t-(TC-.15))/.35);
+  const J=goleiro,tc=salto.t+(t-(TC+VOO*.8)),peso=suave((t-(TC+VOO*.8-.45))/.35);
   const d=A.defesa.desl(clamp(tc,0,A.defesa.dur));d.x*=J.espelho.scale.x*freio;d.z*=freio;
   const yaw=Math.atan2(chute.x-gk0.x,chute.z-gk0.z);
   J.pose([['espera',t,1-peso,true],['defesa',tc,peso]]);
@@ -430,19 +475,20 @@ const o3=new THREE.Object3D();
 // ---------- câmeras ----------
 const orb={yaw:0,pit:0,zoom:1};
 const meio=(a,b,k)=>a.clone().lerp(b,k);
+const rumo=(k,y)=>meio(chute,impacto,k).setY(y);
 const CAMS={
   'Direção':t=>{
-    const b=posBola(t);
-    if(t<TC-.32){const k=t/(TC-.32);return{p:V(mix(13.5,11.2,k),1.25,mix(12.5,10.4,k)),a:V(5.4,1.9,mix(9,7.6,k)),f:42}}
-    if(t<TC+.1){return{p:V(10.6,1.25,8.6),a:V(3.5,.75,4.4),f:40}}
-    if(t<TI+.75){const k=suave((t-TC-.1)/(TI-TC));return{p:meio(V(9.4,1.35,8.8),V(5.6,.95,4.4),k),a:meio(V(3,.6,3.2),V(.9,.55,-.4),k),f:40}}
-    if(t<TI+1.55){const k=(t-TI-.75)/.8;return{p:V(mix(-1.9,-1,k),1.05,-3.6),a:V(2.4,.9,3.5),f:52}}
-    const q=pedro.raiz.position;return{p:V(q.x+mix(1.2,3,clamp((t-TI-1.55)/2)),1.5,q.z+4.6),a:V(q.x,1.15,q.z),f:36}},
-  'TV':t=>({p:V(27,10.5,17),a:V(1.8,.6,4),f:25}),
-  'Chutador':t=>({p:chute.clone().addScaledVector(dir,-5.6).addScaledVector(direita,1.3).setY(1.6),a:V(1.3,1.55,0),f:52}),
+    const s=LADO,c=(x,y,z)=>V(chute.x+s*x,y,chute.z+z);
+    if(t<TC-.32){const k=t/(TC-.32);return{p:c(mix(8,5.7,k),1.25,mix(5.2,3.1,k)),a:c(0,1.9,mix(1.7,.3,k)),f:42}}
+    if(t<TC+.1)return{p:c(6.5,1.5,3.4),a:rumo(.28,.8),f:44};
+    if(t<TI+.75){const k=suave((t-TC-.1)/VOO);return{p:meio(c(5.2,1.4,3),V(impacto.x+s*4.4,1,4.6),k),a:meio(rumo(.55,.6),V(impacto.x*.6,.55,-.4),k),f:40}}
+    if(t<TI+1.55){const k=(t-TI-.75)/.8;return{p:V(s*mix(-1.9,-1,k),1.05,-3.6),a:V(s*2.4,.9,3.5),f:52}}
+    const q=pedro.raiz.position;return{p:V(q.x+s*mix(1.2,3,clamp((t-TI-1.55)/2)),1.5,q.z+4.6),a:V(q.x,1.15,q.z),f:36}},
+  'TV':t=>({p:V(27,10.5,chute.z*.5+13),a:rumo(.6,.6),f:25+Math.max(0,DIST-14)*.5}),
+  'Chutador':t=>({p:chute.clone().addScaledVector(dir,-5.6).addScaledVector(direita,1.3).setY(1.9),a:V(impacto.x*.8,1.4,0),f:52}),
   'Goleiro':t=>({p:V(.4,1.65,-.35),a:posBola(clamp(t,TC-.2,TI)).setY(.65),f:62}),
-  'Atrás do gol':t=>({p:V(-1.4,3.1,-5.4),a:V(2.2,.4,4),f:40}),
-  'De cima':t=>({p:V(2.6,19,4.2),a:V(2.6,0,4.1),f:38}),
+  'Atrás do gol':t=>({p:V(-LADO*1.4,3.1,-5.4),a:rumo(.5,.4),f:40}),
+  'De cima':t=>({p:rumo(.5,Math.max(19,DIST*1.5)).add(V(0,0,.1)),a:rumo(.5,0),f:38}),
 };
 let modo='Direção';
 function camera(t){
@@ -471,8 +517,8 @@ function quadro(){
   if(gol){const s=t-TI;conf.forEach((c,i)=>{o3.position.set(c.x+Math.sin(s*2+c.f)*.4,c.y-s*c.v*1.3,c.z);o3.rotation.set(s*3+c.f,s*2,c.f);o3.updateMatrix();confete.setMatrixAt(i,o3.matrix)});confete.instanceMatrix.needsUpdate=true}
   corre.forEach(x=>x.offset.x=rel*.025);
   $('#gol').classList.toggle('on',t>TR&&t<TI+1.6);
-  $('#res').textContent=gol?'2 – 0':'1 – 0';
-  $('#rel').textContent=t<TC-.5?'27:58':t<TI?'27:59':'28:00';
+  $('#res').textContent=`${G.f+(gol&&G.pro?1:0)} – ${G.a+(gol&&!G.pro?1:0)}`;
+  $('#rel').textContent=t<TC-.5?`${G.min-1}:58`:t<TI?`${G.min-1}:59`:`${G.min}:00`;
   $('#tarja').classList.toggle('fora',!(t<TC-.35||t>TI+1.6));
   camera(t);comp.render();
 }
@@ -502,6 +548,17 @@ const q=new URLSearchParams(location.search);
 if(q.has('t')){t=+q.get('t');rel=3;tocando=false}
 usar(CAMS[q.get('cam')]?q.get('cam'):'Direção');
 await document.fonts.load('900 46px "Big Shoulders Display"').catch(()=>{});
+{
+  const d=G.data.split('-').reverse().join('/'),m=n=>n.toFixed(1).replace('.',',');
+  const pe={RightFoot:'Pé direito',LeftFoot:'Pé esquerdo',Header:'Cabeça'}[G.parte]||'Outra parte';
+  const lance={Penalty:'Pênalti',FreeKick:'Falta',FromCorner:'Escanteio',FastBreak:'Contra-ataque'}[G.lance];
+  document.title=`Replay 3D · ${G.quem} · ${d}`;
+  $('#rep small').textContent=`Brasileirão · ${d}`;
+  $('#placar .gre').textContent=G.adv[0];$('#placar .gre').style.background=G.adv[1]==='#f4f4f4'?'#3a3b42':G.adv[1]==='#f2c600'?'#0c6b45':G.adv[1];
+  $('#tarja h1').textContent=G.quem;
+  const linhas=[['Minuto',G.min+"'"],['Distância',m(Math.hypot(G.cx,G.cz))+' m'],...(G.contra?[['Lance','Gol contra']]:[['Chance de gol',Math.round(G.xg*100)+'%']]),['Finalização',lance?`${pe} · ${lance}`:pe]];
+  $('#tarja dl').replaceChildren(...linhas.map(([a,b])=>{const v=document.createElement('div'),x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;v.append(x,y);return v}));
+}
 window.pronto=true;$('#carga').remove();marca();requestAnimationFrame(laco);
 </script>
 </body>

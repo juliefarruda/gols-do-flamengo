@@ -59,6 +59,10 @@ button:hover{background-color:#211a1a}
 #ficha .big{font-size:24px;font-weight:800}
 #ficha p{color:var(--mu)}
 #ficha a{color:var(--ou);display:inline-block;margin-top:5px}
+#ficha a.r3d{display:table;background:var(--r);color:#fff;font:800 18px var(--d);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:8px 26px 8px 14px;margin:8px 0 2px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#ficha a.r3d:hover{background:var(--tx);color:var(--bg)}
+#ficha a.r3d:focus-visible{outline:2px solid var(--ou);outline-offset:-4px}
+.t3d{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid #6d5f59;color:var(--mu);font:800 11px/14px var(--d);letter-spacing:.08em;font-style:normal;vertical-align:1px}
 footer{border-top:1px solid var(--l);background:var(--p);display:flex;flex-direction:column;min-height:0}
 #linha{flex:1;display:flex;align-items:stretch;gap:2px;padding:0 14px 6px}
 #linha button{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:10px;color:var(--mu)}
@@ -396,7 +400,7 @@ function desenho(){
     $('#nums').innerHTML=lista.slice(0,3).map(g=>`<button class="pod" data-g="${g.id}"><span class="big">${pos(g)}º</span><span><b>${esc(g.quem)}</b><small>${quando(g)}</small></span><span class="big md">${num(NOTAS[g.id].media)}</span></button>`).join('');
     const barra=x=>`<span class="c">${x?num(x):'–'}<i><u style="width:${x*10}%"></u></i></span>`;
     $('#rqt').textContent=lista.length+' gols'+(S.t==='2026'?'':' · em 2025 só um gol tem nota de beleza');
-    $('#rk').innerHTML=lista.map(g=>{const n=NOTAS[g.id];return`<li><button class="lin" data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big pos">${pos(g)}</span>${g.foto?`<img src="${esc(g.foto)}" alt="" width="30" height="30" loading="lazy">`:'<span class="foto"></span>'}<span><b>${esc(g.quem)}</b><small>${n.selo?`<mark>${n.selo}</mark> · `:''}${quando(g)}</small></span>${barra(n.bon)}${barra(n.dif)}${barra(n.imp)}<span class="big">${num(n.media)}</span></button></li>`}).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
+    $('#rk').innerHTML=lista.map(g=>{const n=NOTAS[g.id];return`<li><button class="lin" data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big pos">${pos(g)}</span>${g.foto?`<img src="${esc(g.foto)}" alt="" width="30" height="30" loading="lazy">`:'<span class="foto"></span>'}<span><b>${esc(g.quem)}<i class="t3d">3D</i></b><small>${n.selo?`<mark>${n.selo}</mark> · `:''}${quando(g)}</small></span>${barra(n.bon)}${barra(n.dif)}${barra(n.imp)}<span class="big">${num(n.media)}</span></button></li>`}).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
     noMapa=lista.filter((g,i)=>i<10||g.id===S.gol);
   }
   const ordem=noMapa.filter(temPos).sort((a,b)=>(a.id===S.gol)-(b.id===S.gol));
@@ -410,10 +414,11 @@ function desenho(){
   $('#campo').innerHTML=`<path class="li" d="M0 40V0H68V40M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5"/><circle cx="34" cy="11" r=".3" fill="#6d5f59"/><path d="M30.34 0V-1.6H37.66V0" fill="none" stroke="#fff" stroke-width=".3"/>`+(at?`<line x1="${68-at.py}" y1="${cy(at)}" x2="${at.gy?68-at.gy:34}" y2="0" stroke="#f2b705" stroke-width=".25" stroke-dasharray="1 .6"/>`:'')+ordem.map(g=>ponto(g,68-g.py,cy(g),.6)).join('');
 
   $('#qt').textContent=v.length+(v.length===1?' gol':' gols');
-  $('#gols').innerHTML=v.map(g=>`<li><button data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big">${g.min}'</span><b>${esc(g.quem)}</b><em>${dia(g.data)}<br>${g.fla} x ${g.tomou}</em><small>${g.em_casa?'em casa x':'fora x'} ${esc(g.adversario)}${g.c?' · '+COMP[g.c]:''}</small></button></li>`).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
+  $('#gols').innerHTML=v.map(g=>`<li><button data-g="${g.id}" aria-pressed="${g.id===S.gol}"><span class="big">${g.min}'</span><b>${esc(g.quem)}${temPos(g)?'<i class="t3d">3D</i>':''}</b><em>${dia(g.data)}<br>${g.fla} x ${g.tomou}</em><small>${g.em_casa?'em casa x':'fora x'} ${esc(g.adversario)}${g.c?' · '+COMP[g.c]:''}</small></button></li>`).join('')||'<li class="vazio">Nenhum gol com esses filtros.</li>';
 
+  const ver3d=g=>temPos(g)?`<a class="r3d" href="replay/?g=${encodeURIComponent(g.id)}">Ver em 3D</a>`:'';
   const video=g=>`<a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(`gol ${g.quem} Flamengo x ${g.adversario} ${dia(g.data)} ${g.data.slice(0,4)}`)}">Procurar o vídeo deste gol</a>`;
-  $('#ficha').innerHTML=sel&&!temPos(sel)&&!rk?`<div class="big">${esc(sel.quem)}</div><p>${sel.min}' · ${COMP[sel.c]}${sel.lance==='Penalty'?' · pênalti':''}<br>Sem posição do chute para este gol.</p>${video(sel)}`:at?`<div class="big">${esc(at.quem)}</div><p>${at.min}' · ${pe[at.parte]} · ${sit[at.lance]||at.lance}<br>Chance de gol neste chute: ${Math.round(at.xg*100)}% · goleiro: ${esc(at.goleiro??'sem registro')}</p>${video(at)}`:'<p>Escolha outro filtro para ver um gol.</p>';
+  $('#ficha').innerHTML=sel&&!temPos(sel)&&!rk?`<div class="big">${esc(sel.quem)}</div><p>${sel.min}' · ${COMP[sel.c]}${sel.lance==='Penalty'?' · pênalti':''}<br>Sem posição do chute para este gol.</p>${video(sel)}`:at?`<div class="big">${esc(at.quem)}</div><p>${at.min}' · ${pe[at.parte]} · ${sit[at.lance]||at.lance}<br>Chance de gol neste chute: ${Math.round(at.xg*100)}% · goleiro: ${esc(at.goleiro??'sem registro')}</p>${ver3d(at)}${video(at)}`:'<p>Escolha outro filtro para ver um gol.</p>';
 
   const porJogo=new Map();b.filter(g=>!S.jog||g.quem===S.jog).forEach(g=>porJogo.set(g.jogo_id,(porJogo.get(g.jogo_id)||0)+1));
   $('#linha').innerHTML=jogos.map(j=>{const q=porJogo.get(j.id)||0,t=`${dia(j.data)} ${j.casa?'em casa':'fora'} x ${j.adv}: ${j.f} x ${j.a}`;return`<button data-jogo="${j.id}" aria-pressed="${S.jogo===j.id}" title="${esc(t)}" aria-label="${esc(t)}">${'<i></i>'.repeat(q)||'<i class="z"></i>'}<span>${S.t?j.adv.startsWith('Atlético')?'CAM':esc(j.adv.replace(/^(Atlético|Athletico|RB|São)[ -]/,'').slice(0,3).toUpperCase()):''}</span></button>`}).join('');
